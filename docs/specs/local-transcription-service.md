@@ -270,6 +270,7 @@ export type ModelId =
   | "ivrit_whisper_large_v3_turbo"
   | "sense_voice_small"
   | "cohere_transcribe"
+  | "cohere_transcribe_2"
   | "underdog_bark_3_pro"
   | "underdog_bark_3_clean"
   | "parakeet_ultra"

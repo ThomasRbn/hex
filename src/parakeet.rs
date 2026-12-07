@@ -1456,6 +1456,42 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "requires HEX_COHERE_2_MODEL and HEX_COHERE_2_FIXTURES (en.wav, fr.wav)"]
+    fn cohere_2_transcribes_a_hinted_and_a_detected_language() {
+        let model_path = PathBuf::from(std::env::var_os("HEX_COHERE_2_MODEL").expect("model path"));
+        let fixtures =
+            PathBuf::from(std::env::var_os("HEX_COHERE_2_FIXTURES").expect("fixture path"));
+        let read = |name: &str| {
+            let mut reader = WavReader::open(fixtures.join(name)).unwrap();
+            assert_eq!(reader.spec().sample_rate, 16_000);
+            assert_eq!(reader.spec().channels, 1);
+            reader
+                .samples::<i16>()
+                .map(|sample| f32::from(sample.unwrap()) / 32768.0)
+                .collect::<Vec<_>>()
+        };
+        for (language, file, phrase) in [
+            ("en", "en.wav", "purple submarine"),
+            ("fr", "fr.wav", "français"),
+            (
+                crate::transcription::models::AUTO_LANGUAGE,
+                "fr.wav",
+                "français",
+            ),
+        ] {
+            let selection = TranscriptionSelection {
+                model: TranscriptionModelId::CohereTranscribe2,
+                language: language.into(),
+            };
+            let mut model = Parakeet::load_from(&model_path, false, Some(&selection)).unwrap();
+            assert_eq!(model.max_audio_samples, Some(35 * 16_000));
+            let text = model.transcribe(&read(file)).unwrap().to_lowercase();
+            eprintln!("{language}: {text}");
+            assert!(text.contains(phrase), "{language} lost {phrase:?}: {text}");
+        }
+    }
+
+    #[test]
     fn yolo_sends_yep_only_after_a_successful_paste() {
         use crate::app_settings::LabsSettings;
         use crate::dictation::yolo_mode::{ESCAPE_WINDOW, SendGate};

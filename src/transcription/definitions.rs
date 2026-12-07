@@ -11,14 +11,14 @@ use std::ops::Deref;
 use std::sync::Arc;
 
 use super::artifacts::{
-    COHERE_ARTIFACT, COHERE_LANGUAGES, FLUID_SPEECH_PRO_ARTIFACT, GIGAAM_V3_E2E_RNNT_ARTIFACT,
-    GRANITE_SPEECH_5_ARTIFACT, GRANITE_SPEECH_5_LANGUAGES, IVRIT_WHISPER_ARTIFACT,
-    KB_WHISPER_MEDIUM_ARTIFACT, NB_WHISPER_MEDIUM_ARTIFACT, NEMOTRON_3_5_ASR_ARTIFACT,
-    NEMOTRON_3_5_LANGUAGES, NEMOTRON_3_5_LOCALES, ORUKEET_ARTIFACT, PARAKEET_ULTRA_ARTIFACT,
-    PARAKEET_UNIFIED_ENGLISH_ARTIFACT, PARAKEET_V2_ARTIFACT, PARAKEET_V3_ARTIFACT,
-    PARAKEET_V3_LANGUAGES, QWEN_1_7B_ARTIFACT, QWEN_ARTIFACT, QWEN_LANGUAGES, QWENCLEO_ARTIFACT,
-    SENSEVOICE_ARTIFACT, UNDERDOG_BARK_3_CLEAN_ARTIFACT, UNDERDOG_BARK_3_PRO_ARTIFACT,
-    WHISPER_ARTIFACT,
+    COHERE_2_ARTIFACT, COHERE_ARTIFACT, COHERE_LANGUAGES, FLUID_SPEECH_PRO_ARTIFACT,
+    GIGAAM_V3_E2E_RNNT_ARTIFACT, GRANITE_SPEECH_5_ARTIFACT, GRANITE_SPEECH_5_LANGUAGES,
+    IVRIT_WHISPER_ARTIFACT, KB_WHISPER_MEDIUM_ARTIFACT, NB_WHISPER_MEDIUM_ARTIFACT,
+    NEMOTRON_3_5_ASR_ARTIFACT, NEMOTRON_3_5_LANGUAGES, NEMOTRON_3_5_LOCALES, ORUKEET_ARTIFACT,
+    PARAKEET_ULTRA_ARTIFACT, PARAKEET_UNIFIED_ENGLISH_ARTIFACT, PARAKEET_V2_ARTIFACT,
+    PARAKEET_V3_ARTIFACT, PARAKEET_V3_LANGUAGES, QWEN_1_7B_ARTIFACT, QWEN_ARTIFACT, QWEN_LANGUAGES,
+    QWENCLEO_ARTIFACT, SENSEVOICE_ARTIFACT, UNDERDOG_BARK_3_CLEAN_ARTIFACT,
+    UNDERDOG_BARK_3_PRO_ARTIFACT, WHISPER_ARTIFACT,
 };
 use super::languages::LANGUAGES;
 use super::models::TranscriptionModelId;
@@ -458,6 +458,21 @@ pub const MODELS: &[ModelDefinition] = &[
         languages: languages(COHERE_LANGUAGES),
         accepts_language_hint: true,
         supports_language_detection: false,
+    },
+    ModelDefinition {
+        id: TranscriptionModelId::CohereTranscribe2,
+        name: text("Cohere Transcribe 2"),
+        // handy-computer's card: 5.08x on a Ryzen 4750U's CPU and 9.41x over
+        // its Vulkan iGPU; Apple GPUs run it far faster, unmeasured by Hex.
+        realtime: "~9x",
+        // LibriSpeech test-clean, handy-computer's run (`model_benchmarks`).
+        word_error_rate: Some(1.37),
+        streams: false,
+        runtime: gguf(&COHERE_2_ARTIFACT),
+        languages: languages(COHERE_LANGUAGES),
+        accepts_language_hint: true,
+        // stt.capability.lang_detect: Auto prompts its language token.
+        supports_language_detection: true,
     },
     ModelDefinition {
         id: TranscriptionModelId::UnderdogBark3Pro,

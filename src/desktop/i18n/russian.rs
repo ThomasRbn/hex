@@ -1040,6 +1040,7 @@ const TRANSLATIONS: &[(&str, &str)] = &[
     ("It hears the language from the audio, not from your setting", "Она определяет язык по звуку, а не по настройке"),
     ("Writes while you talk, so the text is ready when you let go", "Пишет, пока вы говорите, поэтому текст готов, как только вы отпустите"),
     ("The fewest wrong words, in 14 languages. A big download", "Меньше всего ошибок, 14 языков. Большая загрузка"),
+    ("Cohere's newer model for 14 languages. A big download", "Новая модель Cohere для 14 языков. Большая загрузка"),
     ("Almost any language, and it reads your vocabulary", "Почти любой язык, и читает ваш словарь"),
     ("The English model before Parakeet Unified", "Английская модель до Parakeet Unified"),
     ("25 European languages, and it hears which one you speak", "25 европейских языков, и сама слышит, на каком вы говорите"),

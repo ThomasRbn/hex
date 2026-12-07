@@ -7442,22 +7442,28 @@ dependencies = [
 
 [[package]]
 name = "transcribe-cpp"
-version = "0.4.1"
-source = "git+https://github.com/anomalyco/transcribe.cpp?rev=762cd9f9df42975a91a2690012fa12c3f34d2528#762cd9f9df42975a91a2690012fa12c3f34d2528"
+version = "0.6.0"
+source = "git+https://github.com/ThomasRbn/transcribe.cpp?rev=684aa10ff9993af572dff1ff1439a538354b1cdc#684aa10ff9993af572dff1ff1439a538354b1cdc"
 dependencies = [
  "log",
  "thiserror 2.0.21",
  "transcribe-cpp-sys",
+ "transcribe-cpp-types",
 ]
 
 [[package]]
 name = "transcribe-cpp-sys"
-version = "0.4.1"
-source = "git+https://github.com/anomalyco/transcribe.cpp?rev=762cd9f9df42975a91a2690012fa12c3f34d2528#762cd9f9df42975a91a2690012fa12c3f34d2528"
+version = "0.6.0"
+source = "git+https://github.com/ThomasRbn/transcribe.cpp?rev=684aa10ff9993af572dff1ff1439a538354b1cdc#684aa10ff9993af572dff1ff1439a538354b1cdc"
 dependencies = [
  "cmake",
  "serde_json",
 ]
+
+[[package]]
+name = "transcribe-cpp-types"
+version = "0.6.0"
+source = "git+https://github.com/ThomasRbn/transcribe.cpp?rev=684aa10ff9993af572dff1ff1439a538354b1cdc#684aa10ff9993af572dff1ff1439a538354b1cdc"
 
 [[package]]
 name = "transcribe-rs"

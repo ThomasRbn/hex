@@ -238,6 +238,16 @@ const GRANITE_SPEECH_5_RECORD: BenchmarkRecord = BenchmarkRecord {
     ..GIGAAM_V3_RECORD
 };
 
+/// handy-computer's Q8_0 conversion on the full LibriSpeech test-clean split
+/// (transcribe.cpp 4a4e08f9, greedy, verbatim style, `en` hint), the file
+/// Hex pins. BF16 scored 1.35%, the Transformers reference's figure too.
+const COHERE_TRANSCRIBE_2_RECORD: BenchmarkRecord = BenchmarkRecord {
+    value: 1.37,
+    source: Some("handy-computer's published conversion benchmark"),
+    source_revision: Some("4a4e08f9"),
+    ..PARAKEET_ULTRA_RECORD
+};
+
 /// `model`'s benchmark record, or `None` when the system manages the model
 /// and publishes no figure (Apple Speech) or its card publishes no single
 /// comparable figure (Fluid Speech Pro).
@@ -255,6 +265,7 @@ pub fn benchmark(model: &ModelDefinition) -> Option<BenchmarkRecord> {
         TranscriptionModelId::NbWhisperMedium => Some(NB_WHISPER_MEDIUM_RECORD),
         TranscriptionModelId::KbWhisperMedium => Some(KB_WHISPER_MEDIUM_RECORD),
         TranscriptionModelId::GraniteSpeech5 => Some(GRANITE_SPEECH_5_RECORD),
+        TranscriptionModelId::CohereTranscribe2 => Some(COHERE_TRANSCRIBE_2_RECORD),
         // The catalog's English figures: their dataset, source, and
         // conditions were not recorded.
         _ => model

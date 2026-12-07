@@ -41,6 +41,7 @@ pub enum TranscriptionModelId {
     IvritWhisperLargeV3Turbo,
     SenseVoiceSmall,
     CohereTranscribe,
+    CohereTranscribe2,
     UnderdogBark3Pro,
     UnderdogBark3Clean,
     ParakeetUltra,
@@ -81,6 +82,7 @@ impl TranscriptionModelId {
             Self::IvritWhisperLargeV3Turbo => "ivrit_whisper_large_v3_turbo",
             Self::SenseVoiceSmall => "sense_voice_small",
             Self::CohereTranscribe => "cohere_transcribe",
+            Self::CohereTranscribe2 => "cohere_transcribe_2",
             Self::UnderdogBark3Pro => "underdog_bark_3_pro",
             Self::UnderdogBark3Clean => "underdog_bark_3_clean",
             Self::ParakeetUltra => "parakeet_ultra",
@@ -123,6 +125,7 @@ impl FromStr for TranscriptionModelId {
             "ivrit_whisper_large_v3_turbo" => Ok(Self::IvritWhisperLargeV3Turbo),
             "sense_voice_small" => Ok(Self::SenseVoiceSmall),
             "cohere_transcribe" => Ok(Self::CohereTranscribe),
+            "cohere_transcribe_2" => Ok(Self::CohereTranscribe2),
             "underdog_bark_3_pro" => Ok(Self::UnderdogBark3Pro),
             "underdog_bark_3_clean" => Ok(Self::UnderdogBark3Clean),
             "parakeet_ultra" => Ok(Self::ParakeetUltra),
@@ -449,13 +452,14 @@ pub(crate) fn set_test_models_dir(directory: Option<PathBuf>) {
 
 pub fn max_audio_chunk_samples(architecture: &str, max_audio_ms: i64) -> Option<usize> {
     // Cohere's encoder capacity is not its recommended transcription window.
-    // The pinned model's reference processor chunks long audio at 35 seconds.
+    // Both pinned models' reference processors chunk long audio at 35
+    // seconds (Cohere Transcribe 2's `stt.cohere_v2.chunk.max_audio_clip_s`).
     // Whisper decodes one 30-second window at a time; handed a longer clip its
     // own long-form loop also decodes a near-silent remainder, which it fills
     // with invented text (#1770).
     let maximum_ms = match (architecture, max_audio_ms) {
-        ("cohere_asr", limit) if limit > 0 => limit.min(35_000),
-        ("cohere_asr", _) => 35_000,
+        ("cohere_asr" | "cohere_v2", limit) if limit > 0 => limit.min(35_000),
+        ("cohere_asr" | "cohere_v2", _) => 35_000,
         ("whisper", limit) if limit > 0 => limit.min(30_000),
         ("whisper", _) => 30_000,
         (_, limit) => limit,
@@ -2303,6 +2307,8 @@ mod tests {
         );
         assert_eq!(max_audio_chunk_samples("cohere_asr", 0), Some(560_000));
         assert_eq!(max_audio_chunk_samples("cohere_asr", 10_000), Some(160_000));
+        assert_eq!(max_audio_chunk_samples("cohere_v2", 0), Some(560_000));
+        assert_eq!(max_audio_chunk_samples("cohere_v2", 400_000), Some(560_000));
         assert_eq!(max_audio_chunk_samples("parakeet", 60_000), Some(960_000));
     }
 
