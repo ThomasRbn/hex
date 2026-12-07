@@ -32,6 +32,8 @@ if [ -e "$installed_bundle" ] || [ -L "$installed_bundle" ]; then
   # The Kit-signed com.kitlangton.hex2 build is the same Rust app under its old identity.
   case "$existing_id" in
     anomaly.hex | com.kitlangton.hex2) ;;
+    # Hexo (HEX_VARIANT=hexo) replaces only an earlier Hexo.
+    io.github.thomasrbn.hexo) ;;
     *)
       echo "Refusing to replace $installed_bundle: it is not the Rust Hex app. Install the new app manually." >&2
       exit 1

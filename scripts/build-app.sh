@@ -9,6 +9,11 @@ root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 # HEX_LOCAL_BUILD=1 marks a build made from a checkout for its owner's own
 # machine (Developer ID signed as usual): it shows "Local build · updates off"
 # with its commit and never checks for or offers updates.
+# HEX_VARIANT=hexo builds Hexo, this fork's personal release: its own name,
+# bundle ID, folders, and link scheme (src/app_paths.rs `HEXO`), so it installs
+# beside the official Hex. It is a local build (updates off), signed with
+# HEX_CODESIGN_IDENTITY, else this Mac's first "Apple Development" identity
+# (a stable signature keeps its permissions across rebuilds), else ad hoc.
 # HEX_RELEASE_UNSIGNED=1 builds the release app (Hex, anomaly.hex) ad-hoc
 # signed: the Release workflow's build job, which holds no credentials. Its
 # sign-macos job signs it with the Developer ID (.github/release/sign-macos.sh).
@@ -17,6 +22,13 @@ if [ "${HEX_RELEASE_UNSIGNED:-}" = 1 ]; then
   identity=-
   app_name=Hex
   bundle_id=anomaly.hex
+elif [ "${HEX_VARIANT:-}" = hexo ]; then
+  team_id=
+  identity=${HEX_CODESIGN_IDENTITY:-$(security find-identity -v -p codesigning | sed -n 's/.*"\(Apple Development:.*\)"/\1/p' | head -1)}
+  identity=${identity:--}
+  app_name=Hexo
+  bundle_id=io.github.thomasrbn.hexo
+  export HEX_LOCAL_BUILD=1
 elif [ "${HEX_TEST_BUILD:-}" = 1 ]; then
   team_id=
   identity=-
@@ -59,7 +71,7 @@ if [ "${HEX_LOCAL_BUILD:-}" = 1 ]; then
 elif [ -z "${HEX_COMMIT:-}" ] && [ "${HEX_TEST_BUILD:-}" = 1 ]; then
   HEX_COMMIT=$(git -C "$root" rev-parse --short=7 HEAD 2>/dev/null || true)
 fi
-for name in HEX_LOCAL_BUILD HEX_TEST_BUILD HEX_COMMIT HEX_BUILD_CHANNEL; do
+for name in HEX_LOCAL_BUILD HEX_TEST_BUILD HEX_VARIANT HEX_COMMIT HEX_BUILD_CHANNEL; do
   value=${!name:-}
   if [ -n "$value" ]; then
     case "$value" in
@@ -89,6 +101,7 @@ plutil -replace CFBundleDisplayName -string "$app_name" "$bundle/Contents/Info.p
 # scheme never opens the installed Hex.
 url_scheme=hex
 [ "${HEX_TEST_BUILD:-}" = 1 ] && url_scheme=hex-test
+[ "${HEX_VARIANT:-}" = hexo ] && url_scheme=hexo
 /usr/libexec/PlistBuddy -c "Set :CFBundleURLTypes:0:CFBundleURLName $bundle_id" "$bundle/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleURLTypes:0:CFBundleURLSchemes:0 $url_scheme" "$bundle/Contents/Info.plist"
 # The helper mirrors a cabled iPhone as a camera; macOS asks on Hex's behalf.

@@ -517,7 +517,11 @@ pub struct Updater {
 impl Updater {
     pub fn start() -> Self {
         let method = platform::method();
-        let disabled = if option_env!("HEX_TEST_BUILD") == Some("1") || updates_off_by_env() {
+        // Hexo is a personal fork: Hex's release feed would replace it with Hex.
+        let disabled = if option_env!("HEX_TEST_BUILD") == Some("1")
+            || crate::app_paths::is_hexo_build()
+            || updates_off_by_env()
+        {
             Some(DesktopUpdateStatus::Unavailable)
         } else if crate::app_paths::is_local_build() {
             Some(DesktopUpdateStatus::SourceBuild)

@@ -18,14 +18,64 @@ pub fn is_macos_test_build() -> bool {
     cfg!(target_os = "macos") && option_env!("HEX_TEST_BUILD") == Some("1")
 }
 
-/// The name menus show, so a test build running beside Hex reads as itself.
+/// Whether this is a macOS `Hexo.app` build (`HEX_VARIANT=hexo`): a personal
+/// release of this fork that installs beside the official Hex under its own
+/// name, bundle ID, folders, and link scheme, and never takes Hex's updates.
+pub fn is_hexo_build() -> bool {
+    cfg!(target_os = "macos") && option_env!("HEX_VARIANT") == Some("hexo")
+}
+
+/// Whether this build runs beside the installed Hex (a test build or Hexo), so
+/// it must never read or enumerate the installed Hex's data.
+pub fn is_isolated_build() -> bool {
+    is_macos_test_build() || is_hexo_build()
+}
+
+/// Who this build is: what menus call it, its bundle ID, the folder name of
+/// its data and user config, and the link scheme it registers.
+pub struct Identity {
+    pub name: &'static str,
+    pub bundle_id: &'static str,
+    pub folder: &'static str,
+    pub scheme: &'static str,
+}
+
+pub const HEX: Identity = Identity {
+    name: "Hex",
+    bundle_id: "anomaly.hex",
+    folder: "hex",
+    scheme: "hex",
+};
+
+pub const HEX_TEST: Identity = Identity {
+    name: "Hex Test",
+    bundle_id: "anomaly.hex.test",
+    folder: "hex-test",
+    scheme: "hex-test",
+};
+
+/// Keep in step with `scripts/build-app.sh`.
+pub const HEXO: Identity = Identity {
+    name: "Hexo",
+    bundle_id: "io.github.thomasrbn.hexo",
+    folder: "hexo",
+    scheme: "hexo",
+};
+
+pub fn identity() -> &'static Identity {
+    if is_hexo_build() {
+        &HEXO
+    } else if is_macos_test_build() {
+        &HEX_TEST
+    } else {
+        &HEX
+    }
+}
+
+/// The name menus show, so a build running beside Hex reads as itself.
 #[cfg(target_os = "macos")]
 pub fn app_name() -> &'static str {
-    if is_macos_test_build() {
-        "Hex Test"
-    } else {
-        "Hex"
-    }
+    identity().name
 }
 
 pub fn support_dir() -> Result<PathBuf> {
@@ -34,12 +84,7 @@ pub fn support_dir() -> Result<PathBuf> {
     }
     let data =
         dirs::data_dir().ok_or_else(|| eyre!("application data directory is unavailable"))?;
-    let folder = if is_macos_test_build() {
-        "hex-test"
-    } else {
-        "hex"
-    };
-    Ok(data.join(folder))
+    Ok(data.join(identity().folder))
 }
 
 pub fn logs_dir() -> Result<PathBuf> {
@@ -206,10 +251,10 @@ pub fn personal_commands_workspace() -> Result<PathBuf> {
     user_config_dir()
 }
 
-/// The per-user config folder holding `hex.config.ts` on every OS: `~/.config/hex`, or `~/.config/hex-test` for `Hex Test.app`.
+/// The per-user config folder holding `hex.config.ts` on every OS: `~/.config/hex`, or `~/.config/hex-test` / `~/.config/hexo` for `Hex Test.app` / `Hexo.app`.
 fn user_config_dir() -> Result<PathBuf> {
     let home = home_dir().ok_or_else(|| eyre!("home directory is unavailable"))?;
-    Ok(user_config_dir_in(&home, is_macos_test_build()))
+    Ok(user_config_dir_in(&home, identity().folder))
 }
 
 /// The home folder. On Windows `USERPROFILE` names it, as `HOME` does
@@ -301,9 +346,8 @@ pub fn audio_dir() -> Option<PathBuf> {
     dirs::audio_dir()
 }
 
-fn user_config_dir_in(home: &std::path::Path, test_build: bool) -> PathBuf {
-    home.join(".config")
-        .join(if test_build { "hex-test" } else { "hex" })
+fn user_config_dir_in(home: &std::path::Path, folder: &str) -> PathBuf {
+    home.join(".config").join(folder)
 }
 
 #[cfg(test)]
@@ -367,12 +411,16 @@ mod tests {
     fn each_build_has_its_own_config_folder() {
         let home = std::path::Path::new("/Users/alex");
         assert_eq!(
-            user_config_dir_in(home, false),
+            user_config_dir_in(home, HEX.folder),
             home.join(".config").join("hex")
         );
         assert_eq!(
-            user_config_dir_in(home, true),
+            user_config_dir_in(home, HEX_TEST.folder),
             home.join(".config").join("hex-test")
+        );
+        assert_eq!(
+            user_config_dir_in(home, HEXO.folder),
+            home.join(".config").join("hexo")
         );
     }
 

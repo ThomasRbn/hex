@@ -1,6 +1,6 @@
 //! Links that open the window on a page: `hex://labs`,
 //! `hex://labs/<feature>` (`hex labs link <feature>` prints it), and
-//! `hex://settings/<pane>` (`hex-test://` in a test build). A Labs link
+//! `hex://settings/<pane>` (`hex-test://` in a test build, `hexo://` in Hexo). A Labs link
 //! opens the store, on Enabled with `?tab=on`, on a chip with
 //! `?category=<id>`, searching with `?search=<words>`, and on a lab's group
 //! chip when it names one; it never turns a lab on.
@@ -15,11 +15,7 @@ const MAX_LINK: usize = 2048;
 
 /// The scheme this build registers: a test build's never opens the real Hex.
 pub(crate) fn scheme() -> &'static str {
-    if crate::app_paths::is_macos_test_build() {
-        "hex-test"
-    } else {
-        "hex"
-    }
+    crate::app_paths::identity().scheme
 }
 
 fn percent_decode(segment: &str) -> Option<String> {

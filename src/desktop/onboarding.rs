@@ -709,16 +709,6 @@ pub fn classify_tccutil_reset(code: Option<i32>, stderr: &str) -> TccResetOutcom
     }
 }
 
-/// Fallback bundle identifier when `NSBundle.mainBundle.bundleIdentifier` is
-/// unavailable (such as a loose binary).
-pub fn default_mac_bundle_id(test_build: Option<&str>) -> &'static str {
-    if test_build == Some("1") {
-        "anomaly.hex.test"
-    } else {
-        "anomaly.hex"
-    }
-}
-
 /// How long after returning from System Settings an asked permission must stay
 /// untrusted before Hex offers `"Still grey? Fix it"`.
 pub const STALE_RETURN_DELAY: std::time::Duration = std::time::Duration::from_secs(2);
@@ -2542,10 +2532,6 @@ mod tests {
                 "com.kitlangton.Hex.debug"
             ]
         );
-        assert_eq!(default_mac_bundle_id(None), "anomaly.hex");
-        assert_eq!(default_mac_bundle_id(Some("0")), "anomaly.hex");
-        assert_eq!(default_mac_bundle_id(Some("1")), "anomaly.hex.test");
-
         assert_eq!(
             own_tcc_services(PermissionKind::Accessibility),
             ["Accessibility"]
